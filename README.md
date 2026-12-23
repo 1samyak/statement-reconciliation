@@ -1,27 +1,26 @@
-# statement-reconciliation
+# Statement Reconciliation
 
-Reconcile balance-sheet equations and cash-flow roll-forwards with configurable tolerances.
-
-## Why use it
-
-Input a list of statements, each with type balance_sheet (assets, liabilities, equity) or cash_flow (opening, operating, investing, financing, other, closing). Use signed flows and include disclosed FX/other adjustments in other. Input must already use the same currency, scale, year, consolidation and entity. Audits exact gaps against absolute tolerance; missing fields are errors, never zero-filled. A failing equation is a data-quality finding, not a fraud verdict.
-
-## Run
-
-Python 3.11+; no dependencies or network access. Clone this repository, then run:
+When a parser extracts a balance sheet or cash-flow statement, check that the numbers still add up before importing them into a database.
 
 ```bash
 python statement_reconciliation.py example.json
+```
+
+The sample checks two equations:
+
+- Assets 100 = liabilities 60 + equity 40
+- Closing cash 116 = opening cash 100 + operating 30 - investing 10 - financing 5 + other 1
+
+Both have a difference of 0. Each output row contains reported and computed amounts, their signed difference, the statement type and original row index.
+
+The `statements` list accepts either `balance_sheet` (`assets`, `liabilities`, `equity`) or `cash_flow` (`opening`, `operating`, `investing`, `financing`, `other`, `closing`). Use signed cash flows, including disclosed FX or other adjustments in `other`. Set an absolute `tolerance` in the same units as the numbers.
+
+Amounts must already share a currency and scale and refer to the same entity, period and consolidation scope. Missing fields are errors, never filled with zero. A discrepancy merits checking source extraction and accounting conventions; it isn't evidence of fraud by itself.
+
+Python 3.11+, no dependencies. Use `-` for JSON stdin or import `audit(data)`. Exit 0: within tolerance; 1: gap detected; 2: invalid input.
+
+```bash
 python -m unittest discover -v
 ```
 
-Input is a JSON object with the fields in `example.json`. Use `-` for stdin.
-Results are JSON; decimal monetary results are emitted as exact decimal strings.
-Exit status: 0 no findings, 1 audit findings (inspect the `issues` array), 2 invalid input.
-Import `audit(data)` for the same functionality as the CLI.
-
-Synthetic input only; use authorized sources and verify conventions against the vendor or issuer.
-This tool does not supply market data, make trades, or provide investment advice. No warranty.
-
-## License
-MIT.
+MIT license.

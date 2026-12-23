@@ -1,0 +1,20 @@
+{
+  "statements": [
+    {
+      "type": "balance_sheet",
+      "assets": 100,
+      "liabilities": 60,
+      "equity": 40
+    },
+    {
+      "type": "cash_flow",
+      "opening": 100,
+      "operating": 30,
+      "investing": -10,
+      "financing": -5,
+      "other": 1,
+      "closing": 116
+    }
+  ],
+  "tolerance": "0.005"
+}
